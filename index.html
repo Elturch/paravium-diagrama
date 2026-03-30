@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paravium · Ecosistema de Datos y Monetización</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0a0e1a;
+    color: #e8eaf6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 40px 20px 20px;
+  }
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    background: linear-gradient(135deg, #6c63ff, #48cae4, #f72585);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p {
+    margin-top: 8px;
+    color: #8892b0;
+    font-size: 0.9rem;
+    letter-spacing: 0.03em;
+  }
+
+  /* MAIN DIAGRAM */
+  .diagram {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+  }
+
+  /* ROWS */
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    position: relative;
+  }
+
+  /* ARROW VERTICAL */
+  .arrow-down {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 40px;
+    width: 100%;
+    position: relative;
+  }
+  .arrow-down::after {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 30px;
+    background: linear-gradient(to bottom, #6c63ff55, #6c63ffcc);
+    position: relative;
+  }
+  .arrow-down .tip {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 10px solid #6c63ff;
+  }
+
+  /* ARROW HORIZONTAL */
+  .arrow-right {
+    width: 30px;
+    min-width: 30px;
+    height: 2px;
+    background: linear-gradient(to right, #6c63ff55, #6c63ffcc);
+    position: relative;
+  }
+  .arrow-right::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -5px;
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 9px solid #6c63ff;
+  }
+
+  /* NODES */
+  .node {
+    border-radius: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+    position: relative;
+    user-select: none;
+  }
+  .node:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(108, 99, 255, 0.3);
+  }
+  .node .node-icon {
+    font-size: 1.6rem;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .node .node-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .node .node-sub {
+    font-size: 0.72rem;
+    color: #8892b0;
+    line-height: 1.4;
+  }
+  .node .badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #f72585;
+    color: white;
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* NODE COLOR VARIANTS */
+  .node-fans {
+    background: linear-gradient(135deg, #1a1f35, #1e2540);
+    border-color: #3d4a7a;
+    min-width: 160px;
+    text-align: center;
+  }
+  .node-paravium {
+    background: linear-gradient(135deg, #1a0f35, #2d1b6e);
+    border-color: #6c63ff;
+    min-width: 200px;
+    text-align: center;
+  }
+  .node-dmp {
+    background: linear-gradient(135deg, #0f2035, #0d3055);
+    border-color: #48cae4;
+    min-width: 200px;
+    text-align: center;
+  }
+  .node-social {
+    background: linear-gradient(135deg, #1a0a2e, #2d0b4e);
+    border-color: #a855f7;
+    min-width: 160px;
+    text-align: center;
+  }
+  .node-channel {
+    background: linear-gradient(135deg, #0a1f0f, #0d3020);
+    border-color: #22c55e;
+    min-width: 200px;
+    text-align: center;
+  }
+  .node-players {
+    background: linear-gradient(135deg, #1f1a00, #3d3000);
+    border-color: #f59e0b;
+    min-width: 160px;
+    text-align: center;
+  }
+  .node-ssp {
+    background: linear-gradient(135deg, #1f0a00, #3d1500);
+    border-color: #f97316;
+    min-width: 160px;
+    text-align: center;
+  }
+  .node-sponsor {
+    background: linear-gradient(135deg, #1f0a15, #3d0f2d);
+    border-color: #ec4899;
+    min-width: 160px;
+    text-align: center;
+  }
+  .node-rtb {
+    background: linear-gradient(135deg, #001f1a, #003d35);
+    border-color: #10b981;
+    min-width: 200px;
+    text-align: center;
+  }
+  .node-result {
+    background: linear-gradient(135deg, #0f0f1f, #1a1a30);
+    border-color: #6c63ff;
+    text-align: center;
+    min-width: 160px;
+  }
+
+  /* SPLIT LABEL */
+  .split-label {
+    font-size: 0.65rem;
+    color: #8892b0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: center;
+    padding: 2px 10px;
+    background: #1a1f35;
+    border-radius: 20px;
+    border: 1px solid #2a3050;
+  }
+
+  /* CONNECTOR LINES */
+  .connector-row {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    width: 100%;
+    align-items: flex-start;
+    position: relative;
+  }
+  .connector-line {
+    height: 24px;
+    border-left: 2px solid #6c63ff44;
+    border-bottom: 2px solid #6c63ff44;
+    border-right: 2px solid #6c63ff44;
+    flex: 1;
+    max-width: 200px;
+    border-radius: 0 0 8px 8px;
+  }
+  .connector-center {
+    width: 2px;
+    background: linear-gradient(to bottom, #6c63ffcc, #6c63ff44);
+    height: 24px;
+  }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active {
+    display: flex;
+  }
+  .modal {
+    background: #0f1525;
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 560px;
+    width: 100%;
+    border: 1px solid #2a3050;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+    position: relative;
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn {
+    from { transform: scale(0.95) translateY(10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: #8892b0;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: #e8eaf6; }
+  .modal-icon { font-size: 2.4rem; margin-bottom: 12px; }
+  .modal-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #e8eaf6;
+  }
+  .modal-body {
+    font-size: 0.87rem;
+    line-height: 1.7;
+    color: #a0aac0;
+  }
+  .modal-body strong { color: #e8eaf6; }
+  .modal-body .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin: 3px 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tag-purple { background: #2d1b6e; color: #a78bfa; border: 1px solid #6c63ff44; }
+  .tag-blue { background: #0d2f4f; color: #7dd3fc; border: 1px solid #48cae444; }
+  .tag-green { background: #0d2f1a; color: #86efac; border: 1px solid #22c55e44; }
+  .tag-pink { background: #2d0f1a; color: #f9a8d4; border: 1px solid #ec489944; }
+  .tag-orange { background: #2d1500; color: #fed7aa; border: 1px solid #f9731644; }
+  .tag-yellow { background: #2d2000; color: #fde68a; border: 1px solid #f59e0b44; }
+  .tag-teal { background: #003d2d; color: #6ee7b7; border: 1px solid #10b98144; }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 20px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: #8892b0;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* CLICK HINT */
+  .hint {
+    text-align: center;
+    color: #4a5568;
+    font-size: 0.75rem;
+    padding: 8px;
+    letter-spacing: 0.05em;
+  }
+  .hint span {
+    display: inline-block;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* WIDE ROW */
+  .row-wide {
+    width: 100%;
+    max-width: 900px;
+  }
+
+  /* DIVIDER LABEL */
+  .section-label {
+    text-align: center;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #4a5568;
+    padding: 4px 16px;
+    border: 1px solid #1a2040;
+    border-radius: 20px;
+    background: #0a0e1a;
+    margin: 0 auto;
+  }
+
+  .two-col {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+  }
+  .two-col .node { flex: 1; max-width: 280px; }
+
+  .three-col {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+  }
+  .three-col .node { flex: 1; max-width: 220px; }
+
+  /* ARROWS for multi-col */
+  .arrow-split {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    position: relative;
+    height: 36px;
+  }
+  .arrow-split-line {
+    position: absolute;
+    top: 0;
+    height: 2px;
+    background: #6c63ff44;
+  }
+  .arrow-split-drop {
+    position: absolute;
+    top: 0;
+    width: 2px;
+    height: 36px;
+    background: linear-gradient(to bottom, #6c63ff44, #6c63ffcc);
+  }
+  .arrow-split-tip {
+    position: absolute;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 9px solid #6c63ff;
+    transform: translateX(-50%);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>PARAVIUM · Ecosistema de Datos y Monetización</h1>
+  <p>Haz clic en cada bloque para ver la explicación detallada</p>
+</div>
+
+<p class="hint"><span>▼ Pulsa cualquier bloque para expandirlo ▼</span></p>
+
+<div class="diagram">
+
+  <!-- ROW 1: FANS -->
+  <div class="row">
+    <div class="node node-fans" onclick="openModal('fans')">
+      <span class="node-icon">👥</span>
+      <div class="node-title">Millones de Fans</div>
+      <div class="node-sub">App · Web · Redes · Estadio · Tienda</div>
+    </div>
+  </div>
+
+  <!-- ARROW -->
+  <div class="arrow-down"><div class="tip"></div></div>
+
+  <!-- ROW 2: PARAVIUM LISTENING -->
+  <div class="row">
+    <div class="node node-paravium" onclick="openModal('escucha')">
+      <span class="node-icon">🎧</span>
+      <div class="node-title">Paravium · Escucha Activa</div>
+      <div class="node-sub">Social listening en tiempo real · Detección de estado emocional del ecosistema</div>
+      <div class="badge">NÚCLEO</div>
+    </div>
+  </div>
+
+  <!-- ARROW -->
+  <div class="arrow-down"><div class="tip"></div></div>
+
+  <!-- ROW 3: DMP -->
+  <div class="row">
+    <div class="node node-dmp" onclick="openModal('dmp')">
+      <span class="node-icon">🧠</span>
+      <div class="node-title">DMP · El Cerebro</div>
+      <div class="node-sub">Base de datos viva · Segmentos de audiencia · First-party data · Actualización continua</div>
+    </div>
+  </div>
+
+  <!-- ARROW SPLIT -->
+  <div style="position:relative; width:100%; max-width:700px; height:44px; margin:0 auto;">
+    <!-- horizontal line -->
+    <div style="position:absolute; top:0; left:25%; right:25%; height:2px; background:#6c63ff44;"></div>
+    <!-- left drop -->
+    <div style="position:absolute; top:0; left:25%; width:2px; height:44px; background:linear-gradient(to bottom, #6c63ff44, #6c63ffcc); transform:translateX(-50%);"></div>
+    <!-- center drop -->
+    <div style="position:absolute; top:0; left:50%; width:2px; height:44px; background:linear-gradient(to bottom, #6c63ff44, #6c63ffcc); transform:translateX(-50%);"></div>
+    <!-- right drop -->
+    <div style="position:absolute; top:0; right:25%; width:2px; height:44px; background:linear-gradient(to bottom, #6c63ff44, #6c63ffcc); transform:translateX(50%);"></div>
+    <!-- tips -->
+    <div style="position:absolute; bottom:0; left:25%; transform:translateX(-50%); width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:9px solid #6c63ff;"></div>
+    <div style="position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:9px solid #6c63ff;"></div>
+    <div style="position:absolute; bottom:0; right:25%; transform:translateX(50%); width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:9px solid #6c63ff;"></div>
+  </div>
+
+  <!-- ROW 4: THREE BRANCHES -->
+  <div class="three-col" style="max-width:800px;">
+    <div class="node node-social" onclick="openModal('parati')">
+      <span class="node-icon">📱</span>
+      <div class="node-title">Para Ti · TikTok & Instagram</div>
+      <div class="node-sub">Control del algoritmo · Impacto a no-seguidores · Crecimiento orgánico</div>
+    </div>
+    <div class="node node-channel" onclick="openModal('canal')">
+      <span class="node-icon">📡</span>
+      <div class="node-title">Canal del Club como Influencer</div>
+      <div class="node-sub">Contenido orgánico + mensajes de sponsor integrados · Prescripción máxima</div>
+      <div class="badge">NUEVO</div>
+    </div>
+    <div class="node node-players" onclick="openModal('jugadores')">
+      <span class="node-icon">⚽</span>
+      <div class="node-title">Ecosistema de Jugadores</div>
+      <div class="node-sub">Activos · Retirados · Ex-jugadores en otros clubes</div>
+      <div class="badge">NUEVO</div>
+    </div>
+  </div>
+
+  <!-- ARROW -->
+  <div class="arrow-down"><div class="tip"></div></div>
+
+  <!-- SECTION LABEL -->
+  <div class="section-label">Monetización directa e indirecta</div>
+
+  <!-- ARROW -->
+  <div class="arrow-down"><div class="tip"></div></div>
+
+  <!-- ROW 5: SSP + PROGRAMÁTICA -->
+  <div class="two-col" style="max-width:680px;">
+    <div class="node node-ssp" onclick="openModal('ssp')">
+      <span class="node-icon">🏷️</span>
+      <div class="node-title">SSP · Canales Propios</div>
+      <div class="node-sub">App · Web · Video del club como taquilla digital · Subasta RTB en tiempo real</div>
+    </div>
+    <div class="node node-rtb" onclick="openModal('rtb')">
+      <span class="node-icon">🌐</span>
+      <div class="node-title">Exportación Programática Global</div>
+      <div class="node-sub">Audiencias del DMP exportadas · Fans impactados en cualquier web del mundo</div>
+    </div>
+  </div>
+
+  <!-- ARROW SPLIT to 2 -->
+  <div style="position:relative; width:100%; max-width:680px; height:44px; margin:0 auto;">
+    <div style="position:absolute; top:0; left:25%; right:25%; height:2px; background:#6c63ff44;"></div>
+    <div style="position:absolute; top:0; left:25%; width:2px; height:44px; background:linear-gradient(to bottom,#6c63ff44,#6c63ffcc); transform:translateX(-50%);"></div>
+    <div style="position:absolute; top:0; right:25%; width:2px; height:44px; background:linear-gradient(to bottom,#6c63ff44,#6c63ffcc); transform:translateX(50%);"></div>
+    <div style="position:absolute; bottom:0; left:25%; transform:translateX(-50%); width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:9px solid #6c63ff;"></div>
+    <div style="position:absolute; bottom:0; right:25%; transform:translateX(50%); width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:9px solid #6c63ff;"></div>
+  </div>
+
+  <!-- ROW 6: TWO MODELS -->
+  <div class="two-col" style="max-width:680px;">
+    <div class="node node-sponsor" onclick="openModal('modeloA')">
+      <span class="node-icon">🤝</span>
+      <div class="node-title">Modelo A · Sponsor Directo</div>
+      <div class="node-sub">El club vende directamente al anunciante · Sin intermediarios · Máximo margen</div>
+    </div>
+    <div class="node node-result" onclick="openModal('modeloB')">
+      <span class="node-icon">📊</span>
+      <div class="node-title">Modelo B · RTB Global</div>
+      <div class="node-sub">Cualquier anunciante del mundo puja por los fans del club en tiempo real</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#6c63ff;"></div> Paravium Core</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#48cae4;"></div> DMP / Datos</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#a855f7;"></div> Redes Sociales</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#22c55e;"></div> Canal Influencer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div> Ecosistema Jugadores</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f97316;"></div> SSP / Canales Propios</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#10b981;"></div> Programática Global</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ec4899;"></div> Sponsors Directos</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modalBox">
+    <span class="modal-close" onclick="closeModal()">✕</span>
+    <div class="modal-icon" id="modalIcon"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const data = {
+  fans: {
+    icon: '👥',
+    title: 'La materia prima: millones de fans',
+    body: `<strong>El activo más valioso del club no es el estadio ni los derechos televisivos.</strong> Son los datos de sus fans.
+
+<br><br>Cada interacción digital deja una huella: visitas a la web, compras en la tienda online, visualizaciones en la app, clics en newsletters, comportamiento en redes sociales, geolocalización en el estadio.
+
+<br><br>
+<span class="tag tag-blue">App del club</span>
+<span class="tag tag-blue">Web oficial</span>
+<span class="tag tag-purple">TikTok</span>
+<span class="tag tag-purple">Instagram</span>
+<span class="tag tag-orange">Tienda online</span>
+<span class="tag tag-green">Estadio</span>
+
+<br><br>El fan ha creado cuenta, ha comprado entradas, ha dado su email. Son <strong>datos de primera parte</strong> (first-party data): verificados, reales y consentidos. Con el fin de las cookies de terceros, esto es el oro del ecosistema publicitario mundial.`
+  },
+  escucha: {
+    icon: '🎧',
+    title: 'Paravium · Escucha activa en tiempo real',
+    body: `Antes de impactar a nadie, <strong>Paravium escucha</strong>. Rastrea en tiempo real qué se está diciendo sobre el club, sus jugadores, sus rivales y sus patrocinadores.
+
+<br><br>Detecta qué emociones dominan la conversación en cada momento:
+<br><br>
+<span class="tag tag-green">✓ Euforia tras resultado</span>
+<span class="tag tag-pink">✗ Malestar por decisión</span>
+<span class="tag tag-purple">📈 Jugador en tendencia</span>
+<span class="tag tag-yellow">💬 Rumor de fichaje</span>
+
+<br><br>Identifica qué contenidos y formatos están funcionando orgánicamente — qué genera saves, shares y comentarios — y calibra qué publicar, cuándo y en qué tono.
+
+<br><br>El resultado: <strong>el club siempre tiene el mensaje correcto en el momento correcto</strong>, porque previamente ha escuchado lo que su ecosistema de fans está demandando o procesando emocionalmente.`
+  },
+  dmp: {
+    icon: '🧠',
+    title: 'DMP · El cerebro del sistema',
+    body: `El <strong>DMP (Data Management Platform)</strong> es la plataforma que recoge, organiza, segmenta y activa datos de audiencias de forma continua y automatizada.
+
+<br><br>No es una fotografía estática. Es un sistema vivo que se actualiza solo.
+
+<br><br><strong>¿Qué tipo de segmentos crea?</strong><br>
+— Fan hombre, 28-40 años, Madrid, viaja internacionalmente, compra ropa deportiva online.<br>
+— Fan mujer joven, Argentina, muy activa en TikTok, interesada en lifestyle, lleva menos de un año siguiendo al club.<br>
+— Fan de alto poder adquisitivo, europeo, historial de compras premium.
+
+<br><br><span class="tag tag-blue">Paravium gestiona el DMP en tiempo real</span>
+
+<br><br>Cada segmento tiene un <strong>valor publicitario específico</strong> para anunciantes distintos. Una aerolínea quiere el fan viajero. Una marca de moda quiere la fan joven. Una entidad financiera quiere el fan de renta alta.`
+  },
+  parati: {
+    icon: '📱',
+    title: 'Control del Para Ti · TikTok e Instagram',
+    body: `El algoritmo del <strong>Para Ti</strong> de TikTok no muestra contenido a los seguidores — lo distribuye a personas que <strong>no siguen</strong> la cuenta, basándose en señales de interés.
+
+<br><br>Esto significa que el alcance de un club en TikTok no está limitado por sus seguidores. Un vídeo bien construido puede llegar a millones de fans latentes que aún no siguen al club.
+
+<br><br><strong>Paravium controla ese algoritmo:</strong><br>
+— Construye contenido diseñado para maximizar señales de retención que el algoritmo premia<br>
+— Identifica el momento exacto de máxima receptividad para publicar<br>
+— Activa las señales correctas en la ventana crítica inicial del vídeo
+
+<br><br><span class="tag tag-purple">TikTok For You</span> <span class="tag tag-pink">Instagram Reels</span>
+
+<br><br>El objetivo: <strong>impactar a usuarios poco activos o posibles seguidores</strong> con el contenido exacto que el DMP indica que les va a resonar. No por azar, sino porque el sistema ya sabe qué buscan.`
+  },
+  canal: {
+    icon: '📡',
+    title: 'El canal del club como influencer',
+    body: `Esta es la capacidad más singular del modelo. <strong>El canal del club se convierte en un influencer de primer nivel</strong> y cobra como tal.
+
+<br><br>La publicidad tradicional en redes es ignorada. Un post que dice "gracias a nuestro sponsor X" tiene prescripción cero porque el fan lo lee como publicidad.
+
+<br><br><strong>Paravium invierte esa lógica:</strong> integra el mensaje del sponsor dentro del contenido orgánico de forma que sea parte de la experiencia que el fan busca. El sponsor no interrumpe — acompaña.
+
+<br><br>
+<span class="tag tag-green">✓ Alta prescripción</span>
+<span class="tag tag-green">✓ Contenido nativo</span>
+<span class="tag tag-green">✓ Sin saturación</span>
+<span class="tag tag-pink">✓ Cobra como influencer</span>
+
+<br><br>El club ofrece al anunciante acceso a su audiencia a través de contenido orgánico. Eso vale más que un banner porque el fan <strong>confía en el canal del club</strong>.
+
+<br><br><strong>Disciplina clave:</strong> Paravium gestiona la frecuencia con precisión para que el fan nunca perciba que el canal se ha convertido en publicitario. La prescripción se protege.`
+  },
+  jugadores: {
+    icon: '⚽',
+    title: 'Ecosistema de jugadores: la red que se expande sola',
+    body: `Los jugadores son macro-influencers con audiencias propias que en muchos casos superan al club. Hasta ahora, club y jugador operaban en universos paralelos.
+
+<br><br><strong>Paravium conecta ambos universos.</strong> El club ofrece a sus jugadores algo que ningún influencer individual puede tener: acceso al DMP.
+
+<br><br>El jugador solo sabe cuántos seguidores tiene. <strong>El club sabe quiénes son, qué quieren, cuándo están activos y qué valor publicitario tienen.</strong>
+
+<br><br>
+<span class="tag tag-yellow">Jugadores activos</span>
+<span class="tag tag-yellow">Jugadores retirados</span>
+<span class="tag tag-orange">Ex-jugadores en otros clubs</span>
+
+<br><br>El modelo es claro: el club amplifica y monetiza la presencia del jugador, y cobra una parte de los ingresos generados. El jugador obtiene inteligencia de datos y alcance que no puede conseguir solo.
+
+<br><br><strong>Sin fecha de caducidad:</strong> cuando el jugador se retira o se va a otro club, sigue siendo parte de la red. El DMP del club sigue siendo más potente que cualquier análisis que el jugador pueda tener por su cuenta. Eso lo convierte en un sistema al que el jugador tiene incentivos económicos reales para mantenerse conectado.`
+  },
+  ssp: {
+    icon: '🏷️',
+    title: 'SSP · Los canales propios como taquilla digital',
+    body: `El <strong>SSP (Supply-Side Platform)</strong> convierte los canales digitales del club — app, web, canal de vídeo, newsletter — en inventario publicitario que el club vende directamente.
+
+<br><br><strong>¿Cómo funciona el RTB (Real-Time Bidding)?</strong>
+
+<br><br>Cuando el fan abre la app, en milisegundos el SSP comunica al mercado global: "Tengo un espacio disponible ahora mismo, lo está viendo este perfil de fan". Múltiples anunciantes de todo el mundo pujan. El más alto gana. El anuncio aparece. Todo esto antes de que la página termine de cargar.
+
+<br><br>
+<span class="tag tag-orange">App del club</span>
+<span class="tag tag-orange">Web oficial</span>
+<span class="tag tag-orange">Canal de vídeo</span>
+<span class="tag tag-orange">Newsletter</span>
+
+<br><br>El DMP hace que estos espacios valgan más: no vende "espacio en una app de fútbol", vende <strong>espacio verificado frente a un perfil de audiencia preciso</strong> con datos de comportamiento real.`
+  },
+  rtb: {
+    icon: '🌐',
+    title: 'Exportación programática global · Fans en cualquier web del mundo',
+    body: `Este es el salto más valioso del ecosistema. Los datos del DMP no solo sirven para el club — se <strong>exportan al ecosistema publicitario mundial</strong>.
+
+<br><br>El club conoce a millones de fans de forma anónima: sus dispositivos, sus patrones, sus intereses. También sabe que esa persona lee periódicos, usa YouTube, entra en portales de viajes, ve contenido en streaming.
+
+<br><br>A través de integraciones técnicas, los segmentos del DMP se conectan con los sistemas donde los anunciantes globales compran publicidad. Una aerolínea puede <strong>perseguir a esos fans mientras leen el New York Times, ven YouTube o navegan en Instagram.</strong>
+
+<br><br>
+<span class="tag tag-teal">LiveRamp</span>
+<span class="tag tag-teal">Google DV360</span>
+<span class="tag tag-teal">The Trade Desk</span>
+<span class="tag tag-teal">Amazon DSP</span>
+
+<br><br><strong>Paravium proyecta esto hacia terceros:</strong> los anunciantes no compran "fans de fútbol genéricos". Compran acceso a perfiles definidos con datos de comportamiento real, actualizados en tiempo real, con intención de consumo identificada.`
+  },
+  modeloA: {
+    icon: '🤝',
+    title: 'Modelo A · Sponsor directo · Sin intermediarios',
+    body: `El club vende directamente al anunciante. No hay plataforma intermediaria que se lleve margen.
+
+<br><br>El sponsor paga por <strong>tres tipos de acceso simultáneo:</strong>
+
+<br><br>1. <strong>Visibilidad en canales propios</strong> del club (app, web, estadio digital)<br>
+2. <strong>Contenido orgánico con prescripción</strong> integrado en los canales del club y de los jugadores<br>
+3. <strong>Acceso a los segmentos del DMP</strong> para campañas externas en el ecosistema programático global
+
+<br><br>
+<span class="tag tag-pink">Sin intermediarios</span>
+<span class="tag tag-pink">Máximo margen para el club</span>
+<span class="tag tag-green">Alta prescripción</span>
+
+<br><br>Este modelo es especialmente atractivo para marcas que quieren una <strong>asociación real con el club</strong> — no solo visibilidad, sino acceso al vínculo emocional que el fan tiene con su equipo.`
+  },
+  modeloB: {
+    icon: '📊',
+    title: 'Modelo B · RTB Global · Cualquier anunciante del mundo',
+    body: `El modelo más escalable. <strong>Cualquier anunciante en cualquier parte del mundo</strong> puede llegar a los fans del club sin necesidad de negociar con él directamente.
+
+<br><br>Los segmentos del DMP están disponibles en los grandes mercados programáticos. Un anunciante en Tokio, en São Paulo o en Lagos puede comprar acceso al perfil "fan joven del club con interés en tecnología" y lanzar su campaña.
+
+<br><br>
+<span class="tag tag-teal">Subasta en tiempo real</span>
+<span class="tag tag-teal">Alcance global</span>
+<span class="tag tag-blue">Data licensing</span>
+<span class="tag tag-blue">Comisiones por uso</span>
+
+<br><br>El club ingresa de dos formas: cobrando un <strong>fee por acceso al segmento de datos</strong> (data licensing), o estructurando acuerdos donde parte del presupuesto que el anunciante gasta en terceros usando datos del club <strong>revierte al club como comisión</strong>.
+
+<br><br>El activo se revaloriza solo: cuantos más jugadores entran en la red, más potente es el DMP; cuanto más potente es el DMP, más valen los datos; cuanto más valen los datos, más atractivo es el sistema para el siguiente jugador o anunciante.`
+  }
+};
+
+function openModal(key) {
+  const d = data[key];
+  document.getElementById('modalIcon').textContent = d.icon;
+  document.getElementById('modalTitle').textContent = d.title;
+  document.getElementById('modalBody').innerHTML = d.body;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>
